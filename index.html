@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Buku Saku Perawat — Referensi & Kalkulator Klinis</title>
+  <meta name="description" content="Kalkulator tetesan infus, dosis obat, gula darah, rumus klinis, nilai normal, dan kartu hafalan untuk perawat.">
+  <meta name="theme-color" content="#EEF5F3">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+
+  <style>
+    /* ==========================================================================
+       1. CSS VARIABLES & THEME SETUP
+       ========================================================================== */
+    :root {
+      color-scheme: light;
+      --bg: #EEF5F3;
+      --surface: #FFFFFF;
+      --ink: #0D2B2E;
+      --muted: #47646A;
+      --line: #0D2B2E;
+      --soft: #DDEBE8;
+
+      /* Pastel Topic Colors - Diperbaiki: --c-mulai kini pastel mint ramah mata */
+      --c-mulai: #5EEAD4;
+      --c-infus: #7DE0D1;
+      --c-dosis: #BBA9FF;
+      --c-gula: #FFA98F;
+      --c-rumus: #FFD84D;
+      --c-lab: #A9E37E;
+      --c-darurat: #FF8484;
+      --c-praktik: #80BBFF;
+      --c-hafal: #FF9FD2;
+      --on-c: #0D2B2E;
+
+      /* Status Colors */
+      --warn: #B3261E;
+      --ok: #1B7F4B;
+
+      /* Typography */
+      --f-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+      --f-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --f-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+
+      /* Neo-brutalist Shadow */
+      --sh: 4px 4px 0 var(--line);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #0B1517;
+        --surface: #12252B;
+        --ink: #E6F2EF;
+        --muted: #9DB9B6;
+        --line: #6E9F98;
+        --soft: #1B3339;
+        --warn: #FF8A80;
+        --ok: #7BDCA0;
+      }
+    }
+
+    /* ==========================================================================
+       2. BASE & FLUID 100% CONTAINER
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-padding-top: calc(70px + env(safe-area-inset-top, 0px));
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 15px/1.6 var(--f-body);
+      padding-block: 0 90px;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      height: env(safe-area-inset-top, 0px);
+      z-index: 31;
+      background: var(--bg);
+    }
+
+    /* CONTAINER 100% LEBAR PENUH DENGAN PADDING ERGONOMIS */
+    .in {
+      width: 100%;
+      max-width: 100%;
+      margin-inline: 0;
+      padding-left: max(20px, env(safe-area-inset-left, 0px));
+      padding-right: max(20px, env(safe-area-inset-right, 0px));
+      padding-inline: clamp(18px, 3vw, 48px);
+    }
+
+    h1, h2, h3 {
+      font-family: var(--f-display);
+      line-height: 1.15;
+      margin: 0;
+      text-wrap: balance;
+    }
+
+    p { margin: 0 0 10px; }
+    a { color: inherit; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    img { max-width: 100%; }
+    [hidden]:not([hidden=until-found i]) { display: none !important; }
+
+    :focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       3. HEADER & SEARCH
+       ========================================================================== */
+    .hero {
+      padding-block: 24px 20px;
+      position: relative;
+    }
+
+    .hero-row {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .kicker {
+      font: 700 0.8rem var(--f-body);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    h1 em {
+      font-style: normal;
+      background: linear-gradient(transparent 58%, var(--c-rumus) 58%);
+      padding-inline: 0.08em;
+    }
+
+    .sub {
+      max-width: 65ch;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .deco {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .sticker {
+      font: 800 1.15rem var(--f-mono);
+      background: var(--c-rumus);
+      color: var(--on-c);
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      padding: 6px 14px;
+      box-shadow: var(--sh);
+      transform: rotate(-4deg);
+      white-space: nowrap;
+    }
+
+    .capsule {
+      width: 96px;
+      height: 38px;
+      border: 2px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(90deg, var(--c-gula) 50%, var(--surface) 50%);
+      transform: rotate(-24deg);
+      box-shadow: var(--sh);
+      margin: 6px 8px 0 0;
+    }
+
+    /* Search Bar Lebih Lebar & Responsif */
+    .search {
+      position: relative;
+      margin-top: 20px;
+      max-width: 720px;
+      width: 100%;
+    }
+
+    .search input {
+      width: 100%;
+      height: 50px;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--ink);
+      font: 600 1rem var(--f-body);
+      padding: 0 16px;
+      box-shadow: var(--sh);
+      transition: box-shadow 0.15s ease;
+    }
+
+    .search input:focus {
+      box-shadow: 6px 6px 0 var(--line);
+    }
+
+    .qr {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 58px;
+      z-index: 40;
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--sh);
+      padding: 8px;
+      display: grid;
+      gap: 4px;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    .qr button {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      border-radius: 10px;
+      padding: 10px 12px;
+      align-items: center;
+    }
+
+    .qr button:hover, .qr button:focus-visible {
+      background: var(--soft);
+    }
+
+    /* ==========================================================================
+       4. TAB NAVIGATION & HOVER FEEDBACK
+       ========================================================================== */
+    .bar {
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 30;
+      background: var(--bg);
+      border-block: 2px solid var(--line);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-block: 12px;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      flex: none;
+      border: 2px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--line);
+      transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tab::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--c);
+      border: 2px solid var(--line);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    /* Efek Hover Jelas & Teks Berubah Kontras */
+    .tab:hover {
+      background: var(--c);
+      color: var(--on-c);
+      transform: translateY(-2px);
+      box-shadow: 4px 4px 0 var(--line);
+    }
+
+    .tab:hover::before {
+      background: var(--surface);
+      transform: scale(1.15);
+    }
+
+    .tab[aria-selected="true"] {
+      background: var(--c);
+      color: var(--on-c);
+      font-weight: 800;
+      box-shadow: 4px 4px 0 var(--line);
+      transform: translateY(-1px);
+    }
+
+    .tab[aria-selected="true"]::before {
+      background: var(--surface);
+    }
+
+    /* ==========================================================================
+       5. CONTENT PANELS, HEADINGS & CARDS
+       ========================================================================== */
+    main { padding-block: 28px 36px; }
+    .panel { --c: var(--c-mulai); }
+
+    .ph { margin-bottom: 24px; }
+    
+    /* FIX: Heading Stabilo Elegan Tanpa Menutup Teks */
+    .ph h2 {
+      font-size: clamp(1.8rem, 4.2vw, 2.6rem);
+      font-weight: 800;
+      color: var(--ink);
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    .ph h2 span {
+      position: relative;
+      display: inline-block;
+      padding-inline: 0.15em;
+      z-index: 1;
+    }
+
+    .ph h2 span::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 8%;
+      width: 100%;
+      height: 34%;
+      background: var(--c);
+      z-index: -1;
+      border-radius: 4px;
+      opacity: 0.85;
+    }
+
+    .ph p { color: var(--muted); max-width: 80ch; font-size: 1.05rem; }
+
+    /* Grid Mengisi 100% Layar secara Dinamis */
+    .grid {
+      display: grid;
+      gap: 22px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+      align-items: start;
+      margin-bottom: 24px;
+    }
+
+    .stack { display: grid; gap: 22px; margin-bottom: 24px; }
+
+    .card {
+      min-width: 0;
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--sh);
+      padding: 20px;
+      scroll-margin-top: 85px;
+    }
+
+    .card.flash { animation: flashCard 1.2s ease-out; }
+    @keyframes flashCard {
+      0% { background: var(--c); }
+      100% { background: var(--surface); }
+    }
+
+    .card h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .card h3::before {
+      content: "";
+      flex: none;
+      width: 14px;
+      height: 14px;
+      background: var(--c);
+      border: 2px solid var(--line);
+      border-radius: 4px;
+    }
+
+    .card h4 {
+      font: 700 0.85rem var(--f-body);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 18px 0 8px;
+    }
+
+    .card ul, .card ol { margin: 0 0 12px; padding-left: 1.3em; }
+    .card li { margin-bottom: 6px; }
+    .card li::marker { color: var(--muted); }
+
+    .desc { color: var(--muted); font-size: 0.92rem; }
+    .fm {
+      font: 600 0.86rem/1.6 var(--f-mono);
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 12px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .note {
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 14px 0;
+      font-size: 0.92rem;
+      background: color-mix(in srgb, var(--c-rumus) 30%, var(--surface));
+    }
+
+    .note b {
+      font: 800 0.7rem var(--f-body);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--ink);
+      color: var(--bg);
+      border-radius: 6px;
+      padding: 2px 7px;
+      margin-right: 8px;
+      vertical-align: 1px;
+    }
+
+    .note.warn { background: color-mix(in srgb, var(--c-darurat) 30%, var(--surface)); }
+    .note.info { background: color-mix(in srgb, var(--c-praktik) 28%, var(--surface)); }
+    .note.key { background: color-mix(in srgb, var(--c-hafal) 28%, var(--surface)); }
+
+    /* Tables */
+    .tw {
+      overflow-x: auto;
+      margin: 10px 0 14px;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+    }
+
+    table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+    th, td {
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 35%, transparent);
+    }
+    thead th { background: var(--soft); font-weight: 700; white-space: nowrap; }
+    tbody th { font-weight: 700; white-space: nowrap; }
+    tbody tr:last-child > * { border-bottom: 0; }
+    tbody tr:nth-child(even) { background: color-mix(in srgb, var(--soft) 45%, transparent); }
+
+    /* ==========================================================================
+       6. CALCULATORS ENGINE STYLES
+       ========================================================================== */
+    .calc { background: color-mix(in srgb, var(--c) 16%, var(--surface)); }
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .fld { display: grid; gap: 4px; min-width: 0; }
+    .fld span { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .fld i { font-style: normal; color: var(--ink); opacity: 0.75; }
+    .fld input, .fld select {
+      width: 100%;
+      height: 46px;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink);
+      font: 600 1rem var(--f-mono);
+      padding: 0 12px;
+    }
+    .fld select { font: 600 0.88rem var(--f-body); padding: 0 8px; }
+    .fld input:focus-visible, .fld select:focus-visible {
+      outline: 0;
+      box-shadow: 0 0 0 3px var(--c), 0 0 0 5px var(--line);
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .chips button {
+      border: 2px solid var(--line);
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: background 0.15s;
+    }
+    .chips button:hover { background: var(--c); }
+
+    .res { display: grid; gap: 8px; margin-top: 8px; }
+    .r {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: var(--soft);
+      font-size: 0.92rem;
+    }
+    .r b { font: 700 1rem var(--f-mono); text-align: right; }
+    .r.big { background: var(--ink); color: var(--bg); padding: 14px 16px; }
+    .r.big b { font: 800 clamp(1.5rem, 5vw, 2.2rem) var(--f-display); }
+
+    .rmsg { font-size: 0.86rem; color: var(--muted); margin: 6px 2px 0; }
+    .rmsg.bad { color: var(--warn); font-weight: 700; }
+    .empty { color: var(--muted); font-size: 0.92rem; margin: 8px 0; }
+
+    /* Home Dashboard Tiles 100% */
+    .tiles {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+      margin-bottom: 26px;
+    }
+    .tile {
+      display: block;
+      text-align: left;
+      width: 100%;
+      background: var(--c);
+      color: var(--on-c);
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--sh);
+      padding: 16px 18px;
+      min-width: 0;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .tile:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 7px 7px 0 var(--line);
+    }
+    .tile strong { display: block; font: 800 1.25rem var(--f-display); margin-bottom: 4px; }
+    .tile span { font-size: 0.88rem; display: block; line-height: 1.45; }
+    .tile em {
+      font-style: normal;
+      font: 700 0.72rem var(--f-body);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: inline-block;
+      margin-top: 10px;
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 10px;
+    }
+
+    /* ==========================================================================
+       7. FLASHCARDS & QUIZ STYLES
+       ========================================================================== */
+    .fcbox {
+      background: var(--c-hafal);
+      color: var(--on-c);
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--sh);
+      padding: 24px 22px;
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .fcbox .cat { font: 700 0.75rem var(--f-body); letter-spacing: 0.1em; text-transform: uppercase; }
+    .fcbox .t { font: 800 clamp(1.3rem, 4vw, 1.8rem)/1.25 var(--f-display); }
+    .fcbox .a {
+      font-size: 1.05rem;
+      line-height: 1.6;
+      background: var(--surface);
+      color: var(--ink);
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .fcbox.back { background: var(--c-lab); }
+
+    .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn {
+      border: 2px solid var(--line);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      box-shadow: 3px 3px 0 var(--line);
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--line); }
+    .btn.pri { background: var(--c-hafal); color: var(--on-c); }
+    .btn.ok { background: var(--c-lab); color: var(--on-c); }
+
+    .prog {
+      height: 14px;
+      border: 2px solid var(--line);
+      border-radius: 99px;
+      overflow: hidden;
+      background: var(--surface);
+      margin: 12px 0;
+    }
+    .prog i { display: block; height: 100%; background: var(--c-lab); transition: width 0.3s ease; }
+
+    .opts { display: grid; gap: 10px; margin: 14px 0; }
+    .opt {
+      text-align: left;
+      border: 2px solid var(--line);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+    .opt:hover:not([disabled]) { background: var(--soft); }
+    .opt.good { background: var(--c-lab); color: var(--on-c); font-weight: 800; }
+    .opt.bad { background: var(--c-darurat); color: var(--on-c); font-weight: 800; }
+
+    .qh { display: flex; justify-content: space-between; font: 700 0.82rem var(--f-mono); color: var(--muted); margin-bottom: 6px; }
+    .fb { border: 2px dashed var(--line); border-radius: 12px; padding: 12px 14px; font-size: 0.94rem; }
+
+    /* Footer & Watermark */
+    footer { padding-block: 8px 24px; color: var(--muted); font-size: 0.88rem; }
+    footer a { color: var(--ink); text-decoration: underline; }
+    .wmb {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      z-index: 60;
+      pointer-events: none;
+      font: 800 0.95rem var(--f-mono);
+      letter-spacing: 0.04em;
+      background: var(--c-rumus);
+      color: var(--on-c);
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 18px;
+      box-shadow: 3px 3px 0 var(--line);
+    }
+
+    @media (max-width: 520px) {
+      .card { padding: 16px; }
+      .capsule { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wmb" aria-label="Watermark -20tpm-">-20tpm-</div>
+
+  <!-- Header Section -->
+  <header class="hero">
+    <div class="in">
+      <div class="hero-row">
+        <div>
+          <p class="kicker">Referensi cepat di sisi tempat tidur</p>
+          <h1>Buku Saku <em>Perawat</em></h1>
+          <p class="sub">Tetesan infus, dosis obat, gula darah, rumus klinis, nilai normal, gawat darurat, dan kartu hafalan. Terisi contoh klinis yang dapat langsung disesuaikan.</p>
+        </div>
+        <div class="deco" aria-hidden="true">
+          <div class="sticker">-20tpm-</div>
+          <div class="capsule"></div>
+        </div>
+      </div>
+      <div class="search">
+        <input id="q" type="search" placeholder="Ketik rumus, obat, nilai normal… (mis. parkland, MAP, KAD)" aria-label="Cari topik" autocomplete="off">
+        <div id="qr" class="qr" hidden></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tab Bar -->
+  <div class="bar">
+    <div class="in">
+      <nav class="tabs" id="tabs" role="tablist" aria-label="Topik buku saku"></nav>
+    </div>
+  </div>
+
+  <!-- Main View Container -->
+  <main class="in" id="main"></main>
+
+  <!-- Footer Section -->
+  <footer class="in">
+    <p>Alat bantu belajar dan referensi cepat. Dosis dan tindakan selalu mengikuti instruksi dokter, SPO rumah sakit, dan label obat resmi. <b>-20tpm-</b></p>
+  </footer>
+
+  <!-- ==========================================================================
+       JAVASCRIPT APPLICATION ENGINE
+       ========================================================================== -->
+  <script>
+  /**
+   * PURE CLINICAL FORMULAS ENGINE (F)
+   */
+  const F = {
+    tetes(vol, jam, menit, faktor) {
+      const t = jam * 60 + menit;
+      if (!(vol > 0) || !(t > 0) || !(faktor > 0)) return null;
+      const g = (vol * faktor) / t;
+      return { g, mlj: (vol * 60) / t, dt: 60 / g, t };
+    },
+
+    lama(vol, faktor, tpm) {
+      if (!(vol > 0) || !(faktor > 0) || !(tpm > 0)) return null;
+      const totalMenit = Math.round((vol * faktor) / tpm);
+      return { m: totalMenit, j: Math.floor(totalMenit / 60), s: totalMenit % 60 };
+    },
+
+    hs(bb) {
+      if (!(bb > 0)) return null;
+      const day = bb <= 10 ? 100 * bb : bb <= 20 ? 1000 + 50 * (bb - 10) : 1500 + 20 * (bb - 20);
+      const hr = bb <= 10 ? 4 * bb : bb <= 20 ? 40 + 2 * (bb - 10) : 60 + (bb - 20);
+      return { day, hr };
+    },
+
+    bakar(bb, luasTBSA, faktor) {
+      if (!(bb > 0) || !(luasTBSA > 0) || !(faktor > 0)) return null;
+      const tot = faktor * bb * luasTBSA;
+      return { tot, h8: tot / 2, r8: tot / 16, r16: tot / 32 };
+    },
+
+    rehid(bb, usia, level) {
+      if (!(bb > 0)) return null;
+      if (level === 'B') {
+        const tot = 75 * bb;
+        return { b: true, tot, r: tot / 3 };
+      }
+      const a = 30 * bb;
+      const b2 = 70 * bb;
+      const t1 = usia === 'bayi' ? 1 : 0.5;
+      const t2 = usia === 'bayi' ? 5 : 2.5;
+      return { b: false, a, b2, t1, t2, r1: a / t1, r2: b2 / t2, tot: 100 * bb };
+    },
+
+    dosis(dosisMinta, dosisSedia, volumeSedia) {
+      if (!(dosisMinta > 0) || !(dosisSedia > 0) || !(volumeSedia > 0)) return null;
+      return (dosisMinta / dosisSedia) * volumeSedia;
+    },
+
+    mgkg(dosisKg, bb, jenis, frekuensi, konsentrasi) {
+      if (!(dosisKg > 0) || !(bb > 0) || !(frekuensi > 0) || !(konsentrasi > 0)) return null;
+      const kali = jenis === 'kali' ? dosisKg * bb : (dosisKg * bb) / frekuensi;
+      const hari = jenis === 'kali' ? kali * frekuensi : dosisKg * bb;
+      return { kali, hari, ml: kali / konsentrasi };
+    },
+
+    drip(mode, dosis, bb, jumlahObat, volumeTotal) {
+      if (!(dosis > 0) || !(jumlahObat > 0) || !(volumeTotal > 0)) return null;
+      const kons = jumlahObat / volumeTotal;
+      let perJam;
+      if (mode === 'mcgkgmin') {
+        if (!(bb > 0)) return null;
+        perJam = (dosis * bb * 60) / 1000;
+      } else if (mode === 'mcgmin') {
+        perJam = (dosis * 60) / 1000;
+      } else if (mode === 'mgjam' || mode === 'ujam') {
+        perJam = dosis;
+      } else if (mode === 'mgkgjam') {
+        if (!(bb > 0)) return null;
+        perJam = dosis * bb;
+      } else {
+        return null;
+      }
+      return { rate: perJam / kons, c: kons };
+    },
+
+    pompa(rate, bb, jumlahObat, volumeTotal) {
+      if (!(rate > 0) || !(bb > 0) || !(jumlahObat > 0) || !(volumeTotal > 0)) return null;
+      const concMcg = (jumlahObat / volumeTotal) * 1000;
+      const mcgmin = (rate * concMcg) / 60;
+      return { mcgmin, mcgkgmin: mcgmin / bb, mgj: (rate * jumlahObat) / volumeTotal };
+    },
+
+    d40(gram, persen) {
+      if (!(gram > 0) || !(persen > 0)) return null;
+      return gram / (persen / 100);
+    },
+
+    lab(na, cl, hco3, gd, bun, alb) {
+      const ag = na - (cl + hco3);
+      return {
+        ag,
+        agc: alb > 0 ? ag + 2.5 * (4 - alb) : null,
+        nac: na + (1.6 * (gd - 100)) / 100,
+        oe: 2 * na + gd / 18,
+        ot: bun > 0 ? 2 * na + gd / 18 + bun / 2.8 : null
+      };
+    },
+
+    bmi(bb, tbCm) {
+      if (!(bb > 0) || !(tbCm > 0)) return null;
+      const m = tbCm / 100;
+      return bb / (m * m);
+    },
+
+    map(s, d) {
+      if (!(s > 0) || !(d > 0) || s < d) return null;
+      return { map: (s + 2 * d) / 3, pp: s - d };
+    },
+
+    hpl(isoDateStr, nowMs = Date.now()) {
+      if (!isoDateStr) return null;
+      const parts = isoDateStr.split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return null;
+
+      const hphtUtc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+      const now = new Date(nowMs);
+      const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+      const days = Math.floor((todayUtc - hphtUtc) / 86400000);
+      const estHpl = new Date(Date.UTC(parts[0] + 1, parts[1] - 1 - 3, parts[2] + 7));
+      return { hpl: estHpl, days, w: Math.floor(days / 7), r: days % 7 };
+    },
+
+    prc(hbTarget, hbAwal, bb) {
+      const dHb = hbTarget - hbAwal;
+      if (!(dHb > 0) || !(bb > 0)) return null;
+      const volPrc = 3 * bb * dHb;
+      const volWb = 6 * bb * dHb;
+      const estimasiKantong = Math.round((volPrc / 250) * 10) / 10;
+      return { prc: volPrc, wb: volWb, kantong: estimasiKantong, dHb };
+    },
+
+    news(rr, sp, o2, sbp, hr, av, t) {
+      const a = rr <= 8 ? 3 : rr <= 11 ? 1 : rr <= 20 ? 0 : rr <= 24 ? 2 : 3;
+      const b = sp <= 91 ? 3 : sp <= 93 ? 2 : sp <= 95 ? 1 : 0;
+      const c = String(o2) === '1' ? 2 : 0;
+      const d = sbp <= 90 ? 3 : sbp <= 100 ? 2 : sbp <= 110 ? 1 : sbp <= 219 ? 0 : 3;
+      const e = hr <= 40 ? 3 : hr <= 50 ? 1 : hr <= 90 ? 0 : hr <= 110 ? 1 : hr <= 130 ? 2 : 3;
+      const f = av === 'A' ? 0 : 3;
+      const g = t <= 35 ? 3 : t <= 36 ? 1 : t <= 38 ? 0 : t <= 39 ? 1 : 2;
+      const all = [a, b, c, d, e, f, g];
+      return { tot: all.reduce((x, y) => x + y, 0), any3: all.some(x => x === 3), all };
+    },
+
+    konv(k, x) {
+      if (typeof x !== 'number' || isNaN(x)) return null;
+      const map = {
+        'g-mg': x * 1000,
+        'mg-g': x / 1000,
+        'mg-mcg': x * 1000,
+        'mcg-mg': x / 1000,
+        'kg-lb': x * 2.2046,
+        'lb-kg': x / 2.2046,
+        'c-f': (x * 9) / 5 + 32,
+        'f-c': ((x - 32) * 5) / 9,
+        'gl-mmol': x / 18,
+        'mmol-gl': x * 18,
+        'sdt-ml': x * 5,
+        'ml-sdt': x / 5,
+        'sdm-ml': x * 15,
+        'ml-sdm': x / 15
+      };
+      return map[k] ?? null;
+    }
+  };
+
+  /**
+   * APPLICATION UI CONTROLLER
+   */
+  (function() {
+    const $ = (selector, parent) => (parent || document).querySelector(selector);
+    const $$ = (selector, parent) => Array.from((parent || document).querySelectorAll(selector));
+
+    const nf = (n, dec = 1) => {
+      if (typeof n !== 'number' || !Number.isFinite(n)) return '–';
+      return n.toLocaleString('id-ID', { maximumFractionDigits: dec, minimumFractionDigits: 0 });
+    };
+
+    const esc = str => String(str).replace(/[&<>'"]/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+    }[ch]));
+
+    const strip = str => String(str).replace(/<[^>]*>/g, '');
+
+    const T = (head, rows, opts = {}) => {
+      const thead = `<thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead>`;
+      const tbody = `<tbody>${rows.map(r => `<tr>${r.map((c, i) => (i === 0 && !opts.nofirst ? `<th scope="row">${c}</th>` : `<td>${c}</td>`)).join('')}</tr>`).join('')}</tbody>`;
+      return `<div class="tw"><table>${thead}${tbody}</table></div>`;
+    };
+
+    const NOTE_LABELS = { tip: 'Tips', warn: 'Awas', info: 'Catatan', key: 'Hafalkan' };
+    const N = (kind, text) => `<p class="note ${kind === 'tip' ? '' : kind}"><b>${NOTE_LABELS[kind] || 'Info'}</b>${text}</p>`;
+    const FM = text => `<p class="fm">${text}</p>`;
+    const UL = arr => `<ul>${arr.map(x => `<li>${x}</li>`).join('')}</ul>`;
+    const OL = arr => `<ol>${arr.map(x => `<li>${x}</li>`).join('')}</ol>`;
+    const C = (title, body, id) => `<article class="card"${id ? ` id="${id}"` : ''} data-title="${esc(strip(title))}"><h3>${title}</h3>${body}</article>`;
+    const GR = arr => `<div class="grid">${arr.join('')}</div>`;
+    const ST = arr => `<div class="stack">${arr.join('')}</div>`;
+    const PH = (title, desc) => `<header class="ph"><h2><span>${title}</span></h2><p>${desc}</p></header>`;
+    const H4 = text => `<h4>${text}</h4>`;
+    const rw = (label, val, isBig) => [label, val, isBig ? 1 : 0];
+
+    const CALCS = {};
+
+    function registerCalc(cfg) {
+      CALCS[cfg.id] = cfg;
+      const fieldsHtml = cfg.fields.map(fd => {
+        const id = `${cfg.id}-${fd.k}`;
+        if (fd.o) {
+          const opts = fd.o.map(o => `<option value="${o[0]}"${String(o[0]) === String(fd.v) ? ' selected' : ''}>${o[1]}</option>`).join('');
+          return `<label class="fld" for="${id}"><span>${fd.l}</span><select id="${id}" data-k="${fd.k}">${opts}</select></label>`;
+        }
+        const isDate = fd.t === 'date';
+        return `<label class="fld" for="${id}"><span>${fd.l}${fd.u ? ` <i>${fd.u}</i>` : ''}</span><input id="${id}" data-k="${fd.k}" type="${isDate ? 'date' : 'text'}"${isDate ? '' : ' inputmode="decimal" autocomplete="off"'} value="${fd.v ?? ''}"></label>`;
+      }).join('');
+
+      const presetsHtml = cfg.presets
+        ? `<div class="chips">${cfg.presets.map((p, i) => `<button type="button" data-p="${i}">${p.l}</button>`).join('')}</div>`
+        : '';
+
+      return `<article class="card calc" id="calc-${cfg.id}" data-id="${cfg.id}" data-title="${esc(cfg.title)}"><h3>${cfg.title}</h3><p class="desc">${cfg.desc || ''}</p>${presetsHtml}<div class="fields">${fieldsHtml}</div><div class="res" id="res-${cfg.id}" aria-live="polite"></div>${cfg.formula ? FM(cfg.formula) : ''}</article>`;
+    }
+
+    function runCalc(cfg) {
+      const root = $('#calc-' + cfg.id);
+      if (!root) return;
+      const values = {};
+      let isInvalid = false;
+
+      cfg.fields.forEach(fd => {
+        const inputEl = root.querySelector(`[data-k="${fd.k}"]`);
+        if (!inputEl) return;
+
+        if (fd.o) {
+          values[fd.k] = inputEl.value;
+          return;
+        }
+
+        if (fd.t === 'date') {
+          values[fd.k] = inputEl.value;
+          if (!inputEl.value) isInvalid = true;
+          return;
+        }
+
+        const raw = String(inputEl.value).trim().replace(',', '.');
+        if (raw === '' && fd.opt) {
+          values[fd.k] = 0;
+          return;
+        }
+
+        const parsed = parseFloat(raw);
+        values[fd.k] = parsed;
+        if (!Number.isFinite(parsed)) isInvalid = true;
+      });
+
+      const out = $('#res-' + cfg.id);
+      if (isInvalid) {
+        out.innerHTML = '<p class="empty">Isi semua kolom dengan angka untuk melihat hasil.</p>';
+        return;
+      }
+
+      let res = null;
+      try {
+        res = cfg.run(values);
+      } catch (err) {
+        res = null;
+      }
+
+      if (!res) {
+        out.innerHTML = '<p class="empty">Periksa lagi angkanya. Pastikan nilai masuk akal.</p>';
+        return;
+      }
+
+      out.innerHTML = res.rows.map(x => `<div class="r${x[2] ? ' big' : ''}"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('') +
+        (res.msg ? `<p class="rmsg ${res.kind || ''}">${res.msg}</p>` : '');
+    }
+
+    document.addEventListener('input', e => {
+      const card = e.target.closest?.('.calc');
+      if (card && CALCS[card.dataset.id]) runCalc(CALCS[card.dataset.id]);
+    });
+
+    document.addEventListener('change', e => {
+      const card = e.target.closest?.('.calc');
+      if (card && CALCS[card.dataset.id]) runCalc(CALCS[card.dataset.id]);
+    });
+
+    document.addEventListener('click', e => {
+      const chipBtn = e.target.closest?.('.chips button');
+      if (!chipBtn) return;
+      const card = chipBtn.closest('.calc');
+      const cfg = CALCS[card.dataset.id];
+      const preset = cfg.presets[+chipBtn.dataset.p];
+      Object.keys(preset.s).forEach(k => {
+        const el = card.querySelector(`[data-k="${k}"]`);
+        if (el) el.value = preset.s[k];
+      });
+      runCalc(cfg);
+    });
+
+    const FAKTOR_TETES = [
+      [20, 'Makro 20 tetes/mL'],
+      [15, 'Makro 15 tetes/mL'],
+      [10, 'Makro 10 tetes/mL'],
+      [60, 'Mikro 60 tetes/mL']
+    ];
+
+    function panelInfus() {
+      const c1 = registerCalc({
+        id: 'tetes',
+        title: 'Hitung tetesan infus',
+        desc: 'Untuk dewasa dan anak. Pilih faktor tetes sesuai kemasan infus set.',
+        fields: [
+          { k: 'vol', l: 'Volume cairan', u: 'mL', v: 500 },
+          { k: 'jam', l: 'Waktu', u: 'jam', v: 8 },
+          { k: 'mnt', l: 'Tambahan', u: 'menit', v: 0 },
+          { k: 'fk', l: 'Set infus', o: FAKTOR_TETES, v: 20 }
+        ],
+        formula: 'tpm = (volume mL × faktor tetes) ÷ waktu (menit)',
+        run: v => {
+          const fk = +v.fk;
+          const r = F.tetes(v.vol, v.jam, v.mnt, fk);
+          if (!r) return null;
+          return {
+            rows: [
+              rw('Atur tetesan', nf(Math.round(r.g), 0) + ' tpm', 1),
+              rw('Hasil tepat', nf(r.g, 2) + ' tetes/menit'),
+              rw('1 tetes tiap', nf(r.dt, 1) + ' detik'),
+              rw('Setara pompa', nf(r.mlj, 1) + ' mL/jam')
+            ],
+            msg: `${nf(v.vol, 0)} mL × ${fk} ÷ ${nf(r.t, 0)} menit = ${nf(r.g, 2)}, dibulatkan ${nf(Math.round(r.g), 0)} tpm.`
+          };
+        }
+      });
+
+      const c2 = registerCalc({
+        id: 'lama',
+        title: 'Infus habis jam berapa?',
+        desc: 'Perkirakan lama dan waktu selesai dari tetesan yang berjalan.',
+        fields: [
+          { k: 'vol', l: 'Volume', u: 'mL', v: 500 },
+          { k: 'tpm', l: 'Tetesan', u: 'tpm', v: 28 },
+          { k: 'fk', l: 'Set infus', o: FAKTOR_TETES, v: 20 }
+        ],
+        formula: 'menit = (volume × faktor tetes) ÷ tpm',
+        run: v => {
+          const fk = +v.fk;
+          const r = F.lama(v.vol, fk, v.tpm);
+          if (!r) return null;
+          const finTime = new Date(Date.now() + r.m * 60000).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          return {
+            rows: [
+              rw('Lama infus', `${r.j} jam ${r.s} menit`, 1),
+              rw('Perkiraan selesai (jika mulai sekarang)', finTime)
+            ]
+          };
+        }
+      });
+
+      const c3 = registerCalc({
+        id: 'rumatan',
+        title: 'Cairan rumatan anak (Holliday-Segar)',
+        desc: 'Kebutuhan cairan per 24 jam dan laju alir per jam untuk anak.',
+        fields: [{ k: 'bb', l: 'Berat badan', u: 'kg', v: 12 }],
+        formula: '10 kg I: 100 mL/kg · 10 kg II: +50 mL/kg · sisanya: +20 mL/kg (per 24 jam)\nAturan 4-2-1: 4 mL/kg · 2 mL/kg · 1 mL/kg per jam',
+        run: v => {
+          const r = F.hs(v.bb);
+          if (!r) return null;
+          return {
+            rows: [
+              rw('Per 24 jam', nf(r.day, 0) + ' mL', 1),
+              rw('Per jam (rata-rata 24 jam)', nf(r.day / 24, 1) + ' mL/jam'),
+              rw('Per jam (aturan 4-2-1)', nf(r.hr, 0) + ' mL/jam'),
+              rw('Set mikro (60 tetes/mL)', nf(Math.round(r.hr), 0) + ' tpm')
+            ]
+          };
+        }
+      });
+
+      const c6 = registerCalc({
+        id: 'bakar',
+        title: 'Cairan luka bakar (Parkland / Baxter)',
+        desc: '50% volume diberikan 8 jam pertama sejak cedera, 50% sisanya dalam 16 jam berikutnya.',
+        fields: [
+          { k: 'bb', l: 'Berat badan', u: 'kg', v: 60 },
+          { k: 'p', l: 'Luas luka bakar', u: '% TBSA', v: 30 },
+          { k: 'f', l: 'Formula', o: [[4, '4 mL (Parkland/Baxter)'], [2, '2 mL (ATLS Dewasa)']], v: 4 }
+        ],
+        formula: 'total 24 jam = faktor × BB × % TBSA',
+        run: v => {
+          const r = F.bakar(v.bb, v.p, +v.f);
+          if (!r) return null;
+          return {
+            rows: [
+              rw('Total cairan 24 jam', nf(r.tot, 0) + ' mL', 1),
+              rw('8 jam pertama', nf(r.h8, 0) + ' mL'),
+              rw('Kecepatan 8 jam pertama', nf(r.r8, 0) + ' mL/jam'),
+              rw('16 jam berikutnya', nf(r.h8, 0) + ' mL'),
+              rw('Kecepatan 16 jam berikutnya', nf(r.r16, 0) + ' mL/jam')
+            ],
+            msg: 'Target urin output: Dewasa 0,5 mL/kg/jam (30–50 mL/jam).'
+          };
+        }
+      });
+
+      return PH('Infus dan Cairan', 'Perhitungan tetesan makro/mikro, Holliday-Segar, dan luka bakar.') +
+        GR([c1, c2, c3, c6]);
+    }
+
+    function panelDosis() {
+      const c1 = registerCalc({
+        id: 'dasar',
+        title: 'Dosis & volume obat',
+        desc: 'Rumus dasar (D / H) × V. Berlaku untuk sediaan injeksi maupun tablet.',
+        fields: [
+          { k: 'D', l: 'Dosis diminta', u: 'mg', v: 125 },
+          { k: 'H', l: 'Dosis tersedia', u: 'mg', v: 250 },
+          { k: 'V', l: 'Dalam volume / bentuk', u: 'mL / tab', v: 5 }
+        ],
+        formula: 'Jumlah = (Dosis diminta ÷ Dosis tersedia) × Volume sediaan',
+        run: v => {
+          const r = F.dosis(v.D, v.H, v.V);
+          if (r === null) return null;
+          return {
+            rows: [
+              rw('Jumlah yang diberikan', nf(r, 2), 1),
+              rw('Jika sediaan sirup/cair', nf(r, 2) + ' mL'),
+              rw('Jika sediaan tablet', nf(r, 2) + ' tablet')
+            ]
+          };
+        }
+      });
+
+      const c2 = registerCalc({
+        id: 'mgkg',
+        title: 'Dosis menurut berat badan (mg/kg)',
+        desc: 'Hitung dosis aman pediatrik berdasarkan berat badan pasien.',
+        fields: [
+          { k: 'mk', l: 'Dosis obat', u: 'mg/kg', v: 10 },
+          { k: 'bb', l: 'Berat badan', u: 'kg', v: 15 },
+          { k: 'jenis', l: 'Dosis untuk', o: [['kali', 'Sekali pemberian'], ['hari', 'Total per hari']], v: 'kali' },
+          { k: 'fr', l: 'Frekuensi', u: 'kali/hari', v: 4 },
+          { k: 'conc', l: 'Konsentrasi sirup', u: 'mg/mL', v: 24 }
+        ],
+        run: v => {
+          const r = F.mgkg(v.mk, v.bb, v.jenis, v.fr, v.conc);
+          if (!r) return null;
+          return {
+            rows: [
+              rw('Dosis sekali minum', nf(r.kali, 1) + ' mg', 1),
+              rw('Volume sekali minum', nf(r.ml, 2) + ' mL'),
+              rw('Setara sendok takar 5 mL', nf(r.ml / 5, 2) + ' cth / sdt')
+            ]
+          };
+        }
+      });
+
+      const c3 = registerCalc({
+        id: 'drip',
+        title: 'Obat drip: laju syringe pump (mL/jam)',
+        desc: 'Hitung kecepatan pompa untuk inotropik, vasopresor, dan vasodilator.',
+        presets: [
+          { l: 'Dopamin 200 mg/50 mL', s: { mode: 'mcgkgmin', d: 5, amt: 200, vol: 50 } },
+          { l: 'Norepinefrin 4 mg/50 mL', s: { mode: 'mcgkgmin', d: 0.1, amt: 4, vol: 50 } }
+        ],
+        fields: [
+          { k: 'mode', l: 'Satuan dosis', o: [['mcgkgmin', 'mcg/kg/menit'], ['mcgmin', 'mcg/menit'], ['mgjam', 'mg/jam']], v: 'mcgkgmin' },
+          { k: 'd', l: 'Dosis diminta', v: 5 },
+          { k: 'bb', l: 'Berat badan', u: 'kg', v: 60 },
+          { k: 'amt', l: 'Jumlah obat dilarutkan', u: 'mg', v: 200 },
+          { k: 'vol', l: 'Volume total larutan', u: 'mL', v: 50 }
+        ],
+        run: v => {
+          const r = F.drip(v.mode, v.d, v.bb, v.amt, v.vol);
+          if (!r) return null;
+          return {
+            rows: [
+              rw('Kecepatan pompa', nf(r.rate, 2) + ' mL/jam', 1),
+              rw('Konsentrasi larutan', `${nf(r.c * 1000, 1)} mcg/mL`)
+            ],
+            msg: 'Obat high alert! Double check sebelum mengalirkan ke pasien.'
+          };
+        }
+      });
+
+      return PH('Dosis Obat', 'Perhitungan dosis dasar, dosis anak, dan obat drip kontinu.') +
+        GR([c1, c2, c3]);
+    }
+
+    function panelGula() {
+      const c1 = registerCalc({
+        id: 'd40',
+        title: 'Koreksi dekstrosa hipoglikemia',
+        desc: 'Hitung volume cairan pekat dekstrosa yang diperlukan sesuai target gram.',
+        fields: [
+          { k: 'g', l: 'Target glukosa', u: 'gram', v: 10 },
+          { k: 'pct', l: 'Sediaan dekstrosa', o: [[40, 'Dekstrosa 40% (D40)'], [10, 'Dekstrosa 10% (D10)']], v: 40 }
+        ],
+        run: v => {
+          const r = F.d40(v.g, +v.pct);
+          if (!r) return null;
+          return {
+            rows: [rw('Volume yang diberikan', nf(r, 1) + ' mL', 1)],
+            msg: `10 g D40 = 25 mL (1 vial D40 25 mL mengandung 10 gram dekstrosa murni).`
+          };
+        }
+      });
+
+      const hipoCard = C('Penanganan Hipoglikemia (Pedoman ADA / PERKENI)', `
+        ${T(['Tingkat Hipoglikemia', 'Kriteria Glukosa', 'Tindakan Klinis'], [
+          ['Tingkat 1', '< 70 dan ≥ 54 mg/dL', 'Aturan 15: Beri 15–20 g karbohidrat cepat serap, cek ulang 15 menit.'],
+          ['Tingkat 2', '< 54 mg/dL', 'Segera tangani dengan karbohidrat oral cepat / dekstrosa IV.'],
+          ['Tingkat 3 (Berat)', 'Penurunan kesadaran / butuh bantuan', 'Jangan beri oral! Bolus D40% 25–50 mL IV pelan atau Glukagon 1 mg IM.']
+        ])}
+      `);
+
+      return PH('Gula Darah: Hipo & Hiperglikemia', 'Manajemen klinis hipoglikemia dan koreksi dekstrosa.') +
+        GR([c1, hipoCard]);
+    }
+
+    function panelRumus() {
+      const cMap = registerCalc({
+        id: 'map',
+        title: 'Mean Arterial Pressure (MAP)',
+        desc: 'Parameter utama perfusi organ vital. Target standar MAP ≥ 65 mmHg.',
+        fields: [
+          { k: 's', l: 'Tekanan Sistolik', u: 'mmHg', v: 90 },
+          { k: 'd', l: 'Tekanan Diastolik', u: 'mmHg', v: 60 }
+        ],
+        formula: 'MAP = (Sistolik + 2 × Diastolik) ÷ 3',
+        run: v => {
+          const r = F.map(v.s, v.d);
+          if (!r) return null;
+          return {
+            rows: [
+              rw('Nilai MAP', nf(r.map, 0) + ' mmHg', 1),
+              rw('Tekanan Nadi (Pulse Pressure)', nf(r.pp, 0) + ' mmHg')
+            ],
+            kind: r.map < 65 ? 'bad' : '',
+            msg: r.map < 65 ? 'Peringatan: MAP < 65 mmHg berisiko hipoperfusi organ!' : 'MAP dalam batas perfusi adekuat (70–100 mmHg).'
+          };
+        }
+      });
+
+      const cBmi = registerCalc({
+        id: 'bmi',
+        title: 'Indeks Massa Tubuh (IMT / BMI)',
+        desc: 'Klasifikasi menggunakan standar WHO Kriteria Asia-Pasifik.',
+        fields: [
+          { k: 'bb', l: 'Berat badan', u: 'kg', v: 65 },
+          { k: 'tb', l: 'Tinggi badan', u: 'cm', v: 160 }
+        ],
+        formula: 'IMT = Berat Badan (kg) ÷ [Tinggi Badan (m)]²',
+        run: v => {
+          const r = F.bmi(v.bb, v.tb);
+          if (!r) return null;
+          const kat = r < 18.5 ? 'Berat Badan Kurang' : r < 23 ? 'Normal' : r < 25 ? 'Kelebihan Berat' : r < 30 ? 'Obesitas I' : 'Obesitas II';
+          return {
+            rows: [
+              rw('Nilai IMT', nf(r, 1) + ' kg/m²', 1),
+              rw('Kategori (Asia-Pasifik)', kat)
+            ]
+          };
+        }
+      });
+
+      const cPrc = registerCalc({
+        id: 'prc',
+        title: 'Kebutuhan transfusi darah (PRC & WB)',
+        desc: 'Menghitung estimasi volume transfusi untuk mencapai target Hb.',
+        fields: [
+          { k: 'bb', l: 'Berat badan pasien', u: 'kg', v: 20 },
+          { k: 'ha', l: 'Hb saat ini', u: 'g/dL', v: 6 },
+          { k: 'ht', l: 'Hb target yang diinginkan', u: 'g/dL', v: 10 }
+        ],
+        formula: 'PRC = 3 × BB × ΔHb · Whole Blood = 6 × BB × ΔHb',
+        run: v => {
+          const r = F.prc(v.ht, v.ha, v.bb);
+          if (!r) return null;
+          return {
+            rows: [
+              rw('Volume PRC yang dibutuhkan', nf(r.prc, 0) + ' mL', 1),
+              rw('Perkiraan setara kantong (~250 mL/kolf)', nf(r.kantong, 1) + ' kantong'),
+              rw('Jika menggunakan Whole Blood (WB)', nf(r.wb, 0) + ' mL')
+            ]
+          };
+        }
+      });
+
+      const cHpl = registerCalc({
+        id: 'hpl',
+        title: 'Hari Perkiraan Lahir (HPL - Rumus Naegele)',
+        desc: 'Berdasarkan Hari Pertama Haid Terakhir (HPHT) untuk siklus 28 hari teratur.',
+        fields: [{ k: 'd', l: 'Tanggal HPHT', t: 'date', v: '2026-08-01' }],
+        formula: 'HPL = Tanggal + 7, Bulan − 3, Tahun + 1',
+        run: v => {
+          const r = F.hpl(v.d, Date.now());
+          if (!r || isNaN(r.hpl.getTime())) return null;
+          const dateStr = r.hpl.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+          return {
+            rows: [
+              rw('Estimasi HPL', dateStr, 1),
+              rw('Usia kehamilan saat ini', r.days < 0 ? 'HPHT di masa depan' : `${r.w} minggu ${r.r} hari`)
+            ]
+          };
+        }
+      });
+
+      return PH('Rumus Klinis', 'Kumpulan formula praktis untuk ruang rawat inap, ICU, dan IGD.') +
+        GR([cMap, cBmi, cPrc, cHpl]);
+    }
+
+    function panelLab() {
+      const cNews = registerCalc({
+        id: 'news',
+        title: 'National Early Warning Score 2 (NEWS2)',
+        desc: 'Deteksi dini penurunan klinis pasien dewasa.',
+        fields: [
+          { k: 'rr', l: 'Laju Pernapasan', u: 'x/menit', v: 18 },
+          { k: 'sp', l: 'Saturasi SpO₂', u: '%', v: 96 },
+          { k: 'o2', l: 'Bantuan Oksigen', o: [[0, 'Udara Bebas'], [1, 'Menggunakan Oksigen']], v: 0 },
+          { k: 'sbp', l: 'Tekanan Sistolik', u: 'mmHg', v: 120 },
+          { k: 'hr', l: 'Denyut Nadi', u: 'x/menit', v: 80 },
+          { k: 'av', l: 'Status Kesadaran', o: [['A', 'Alert (Sadar Penuh)'], ['C', 'Confusion / V / P / U']], v: 'A' },
+          { k: 't', l: 'Suhu Tubuh', u: '°C', v: 37 }
+        ],
+        run: v => {
+          const r = F.news(v.rr, v.sp, v.o2, v.sbp, v.hr, v.av, v.t);
+          const lv = r.tot >= 7 ? 'Risiko Tinggi: Respons Gawat Darurat (Tim Code Blue)' :
+            r.tot >= 5 ? 'Risiko Menengah: Tinjauan medis segera oleh dokter' :
+            r.any3 ? 'Skor 3 Tunggal: Evaluasi segera' : 'Risiko Rendah: Pemantauan rutin';
+          return {
+            rows: [
+              rw('Total Skor NEWS2', String(r.tot), 1),
+              rw('Rekomendasi Tindakan', lv)
+            ],
+            kind: r.tot >= 5 || r.any3 ? 'bad' : ''
+          };
+        }
+      });
+
+      const normalLabCard = C('Nilai Rujukan Normal Laboratorium Dewasa', `
+        ${T(['Pemeriksaan', 'Nilai Rujukan Normal'], [
+          ['Hemoglobin (Hb)', 'Pria: 13,0–17,0 g/dL · Wanita: 12,0–15,0 g/dL'],
+          ['Leukosit', '4.000–11.000 /µL'],
+          ['Trombosit', '150.000–450.000 /µL'],
+          ['Natrium (Na)', '135–145 mmol/L'],
+          ['Kalium (K)', '3,5–5,0 mmol/L'],
+          ['Kreatinin Serum', 'Pria: 0,7–1,3 mg/dL · Wanita: 0,6–1,1 mg/dL']
+        ])}
+      `);
+
+      return PH('Lab, Vital & Skoring', 'Interpretasi nilai kritis laboratorium dan sistem peringatan dini (EWS).') +
+        GR([cNews, normalLabCard]);
+    }
+
+    function panelDarurat() {
+      const rjpCard = C('Resusitasi Jantung Paru (AHA Guidelines)', `
+        ${T(['Komponen RJP', 'Dewasa', 'Anak & Bayi'], [
+          ['Kecepatan Kompresi', '100–120 kali/menit', '100–120 kali/menit'],
+          ['Kedalaman Kompresi', '5–6 cm', '± 4–5 cm (1/3 diameter dada)'],
+          ['Rasio Kompresi : Napas', '30 : 2', '30 : 2 (1 penolong) · 15 : 2 (2 penolong)']
+        ])}
+      `);
+
+      return PH('Gawat Darurat & Resusitasi', 'Panduan penatalaksanaan henti jantung dan obat resusitasi.') +
+        GR([rjpCard]);
+    }
+
+    function panelPraktik() {
+      const benarCard = C('Prinsip Keselamatan Obat (Prinsip Benar)', `
+        ${OL([
+          'Benar Pasien (Verifikasi minimal 2 identitas)',
+          'Benar Obat (Cek nama dan konsentrasi 3 kali)',
+          'Benar Dosis (Hitung ulang resep)',
+          'Benar Rute (IV, IM, SC, PO, dsb.)',
+          'Benar Waktu (Sesuai jadwal pemberian)',
+          'Benar Dokumentasi (Catat segera setelah obat masuk)'
+        ])}
+      `);
+
+      return PH('Praktik Keperawatan', 'Standar keselamatan injeksi dan pemberian obat.') +
+        GR([benarCard]);
+    }
+
+    const FLASHCARDS = [
+      ['Infus', 'Rumus tetesan infus standar?', 'tpm = (Volume mL × Faktor Tetes) ÷ Waktu (menit)'],
+      ['Infus', 'Pintasan cepat makro 20?', 'tpm = mL per jam ÷ 3'],
+      ['Infus', 'Pintasan cepat set mikro?', 'Tetesan per menit (tpm) = laju alir (mL/jam)'],
+      ['Dosis', 'Rumus dasar menghitung dosis obat?', 'Jumlah yang diambil = (Dosis diminta ÷ Dosis tersedia) × Volume sediaan.'],
+      ['Rumus', 'Rumus menghitung MAP?', 'MAP = (Tekanan Sistolik + 2 × Tekanan Diastolik) ÷ 3. Target minimal ≥ 65 mmHg.'],
+      ['Darurat', 'Kecepatan dan kedalaman RJP dewasa?', 'Kecepatan 100–120 kali/menit dengan kedalaman kompresi 5–6 cm.'],
+      ['Praktik', 'Batas maksimal waktu transfusi darah?', 'Maksimal 4 jam per kantong darah setelah keluar dari penyimpanan.']
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: 'Infus RL 500 mL harus habis dalam 8 jam menggunakan set makro 20 tetes/mL. Berapa tetesan per menit?',
+        o: ['21 tpm', '28 tpm', '42 tpm', '63 tpm'],
+        a: 0,
+        exp: '500 × 20 ÷ (8 × 60) menit = 10.000 ÷ 480 = 20,83 $\\approx$ 21 tpm.'
+      },
+      {
+        q: 'Berapakah nilai Mean Arterial Pressure (MAP) jika tekanan darah pasien tercatat 90/60 mmHg?',
+        o: ['60 mmHg', '70 mmHg', '75 mmHg', '80 mmHg'],
+        a: 1,
+        exp: 'MAP = (90 + 2 × 60) ÷ 3 = (90 + 120) ÷ 3 = 70 mmHg.'
+      },
+      {
+        q: 'Cairan kristaloid yang kompatibel dialirkan bersamaan dengan transfusi darah adalah?',
+        o: ['Ringer Laktat (RL)', 'Dextrose 5% (D5W)', 'NaCl 0,9% fisiologis', 'Asering'],
+        a: 2,
+        exp: 'Hanya NaCl 0,9% yang kompatibel dialirkan bersamaan dengan transfusi darah.'
+      }
+    ];
+
+    const PANELS = [
+      { id: 'mulai', n: 'Mulai', c: '--c-mulai' },
+      { id: 'infus', n: 'Infus', c: '--c-infus', builder: panelInfus },
+      { id: 'dosis', n: 'Dosis Obat', c: '--c-dosis', builder: panelDosis },
+      { id: 'gula-darah', n: 'Gula Darah', c: '--c-gula', builder: panelGula },
+      { id: 'rumus', n: 'Rumus Klinis', c: '--c-rumus', builder: panelRumus },
+      { id: 'lab-vital', n: 'Lab & Vital', c: '--c-lab', builder: panelLab },
+      { id: 'darurat', n: 'Gawat Darurat', c: '--c-darurat', builder: panelDarurat },
+      { id: 'praktik', n: 'Praktik', c: '--c-praktik', builder: panelPraktik },
+      { id: 'hafalan', n: 'Hafalan', c: '--c-hafal' }
+    ];
+
+    const renderedPanels = {};
+    PANELS.forEach(p => {
+      if (p.builder) renderedPanels[p.id] = p.builder();
+    });
+
+    renderedPanels.hafalan = PH('Hafalan & Kuis Cepat', `Uji pemahaman klinis dengan kartu hafalan bolak-balik dan kuis interaktif.`) +
+      `<div class="grid">
+        <article class="card" data-title="Kartu hafalan">
+          <h3>Kartu Hafalan Klinis</h3>
+          <div class="chips" id="fcc"></div>
+          <div id="fcb" aria-live="polite"></div>
+          <div class="btns" id="fcn"></div>
+          <div class="prog"><i id="fcp" style="width:0%"></i></div>
+          <p class="desc" id="fcs"></p>
+        </article>
+        <article class="card" data-title="Kuis interaktif">
+          <h3>Kuis Pilihan Ganda</h3>
+          <div id="quiz"></div>
+        </article>
+      </div>`;
+
+    const homeTiles = PANELS.filter(p => p.id !== 'mulai').map(p => {
+      const calcCount = (renderedPanels[p.id]?.match(/class="card calc"/g) || []).length;
+      const descMap = {
+        infus: 'Tetesan infus makro & mikro, Holliday-Segar, luka bakar.',
+        dosis: 'Dosis anak, pengenceran, obat drip kontinu, konversi.',
+        'gula-darah': 'Protokol hipoglikemia, KAD, HHS, dan insulin.',
+        rumus: 'MAP, IMT, transfusi darah PRC, HPL Naegele.',
+        'lab-vital': 'Nilai normal lab darah, EWS / NEWS2.',
+        darurat: 'Resusitasi jantung paru, obat ACLS & anafilaksis.',
+        praktik: 'Prinsip 6 benar obat, ukuran kateter IV, transfusi.',
+        hafalan: 'Kartu memori dan latihan soal kuis klinis.'
+      };
+      return `<button type="button" class="tile" style="--c:var(${p.c})" data-go="${p.id}">
+        <strong>${p.n}</strong>
+        <span>${descMap[p.id] || ''}</span>
+        ${calcCount ? `<em>${calcCount} kalkulator</em>` : `<em>Interaktif</em>`}
+      </button>`;
+    }).join('');
+
+    renderedPanels.mulai = PH('Selamat Datang', 'Buku saku dan panduan klinis terintegrasi untuk perawat dan mahasiswa keperawatan.') +
+      `<div class="tiles">${homeTiles}</div>` +
+      GR([
+        C('Petunjuk Penggunaan', UL([
+          'Pilih topik yang diinginkan pada bilah navigasi atau ketik di kolom pencarian.',
+          'Setiap kalkulator sudah dilengkapi contoh angka klinis standar yang siap disesuaikan.',
+          'Manfaatkan tab <b>Hafalan</b> untuk menguji daya ingat dan kesiapan dinas klinis Anda.'
+        ])),
+        C('Prinsip Keselamatan Pasien (Patient Safety)', UL([
+          'Aplikasi ini merupakan sarana pendukung referensi, <b>bukan pengganti kebijakan resmi SPO rumah sakit, resep dokter, atau etiket obat</b>.',
+          'Selalu terapkan prinsip <i>Independent Double Check</i> terutama pada obat-obatan berisiko tinggi (High Alert).'
+        ]))
+      ]);
+
+    const mainEl = $('#main');
+    const tabsEl = $('#tabs');
+
+    mainEl.innerHTML = PANELS.map(p => `<section class="panel" id="p-${p.id}" role="tabpanel" aria-labelledby="t-${p.id}" style="--c:var(${p.c})" hidden>${renderedPanels[p.id] || ''}</section>`).join('');
+    tabsEl.innerHTML = PANELS.map(p => `<button type="button" class="tab" role="tab" id="t-${p.id}" data-id="${p.id}" aria-controls="p-${p.id}" aria-selected="false" style="--c:var(${p.c})">${p.n}</button>`).join('');
+
+    Object.keys(CALCS).forEach(k => runCalc(CALCS[k]));
+
+    function switchTab(id, preserveScroll = false) {
+      if (!PANELS.some(p => p.id === id)) id = 'mulai';
+      $$('.panel').forEach(section => {
+        section.hidden = section.id !== 'p-' + id;
+      });
+      $$('.tab').forEach(tab => {
+        const isActive = tab.dataset.id === id;
+        tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        if (isActive) tab.scrollIntoView?.({ inline: 'center', block: 'nearest' });
+      });
+      if (!preserveScroll) {
+        const heroHeight = $('.hero')?.offsetHeight || 0;
+        if (window.scrollY > heroHeight) window.scrollTo({ top: heroHeight, behavior: 'smooth' });
+      }
+      return id;
+    }
+
+    function navigateTo(id, preserveScroll = false) {
+      const activeId = switchTab(id, preserveScroll);
+      if (location.hash.slice(1) !== activeId) {
+        try { history.pushState(null, '', '#' + activeId); } catch (e) {}
+      }
+    }
+
+    tabsEl.addEventListener('click', e => {
+      const tabBtn = e.target.closest('.tab');
+      if (tabBtn) navigateTo(tabBtn.dataset.id);
+    });
+
+    document.addEventListener('click', e => {
+      const goBtn = e.target.closest('[data-go]');
+      if (goBtn) navigateTo(goBtn.dataset.go);
+    });
+
+    window.addEventListener('hashchange', () => switchTab(location.hash.slice(1)));
+    switchTab(location.hash.slice(1) || 'mulai', true);
+
+    const searchIndex = $$('.card[data-title]').map(el => {
+      const panel = PANELS.find(p => el.closest('#p-' + p.id)) || PANELS[0];
+      return {
+        el,
+        title: el.dataset.title,
+        text: (el.dataset.title + ' ' + el.textContent).toLowerCase(),
+        pid: panel.id,
+        pn: panel.n
+      };
+    });
+
+    const searchInput = $('#q');
+    const searchResultBox = $('#qr');
+
+    searchInput.addEventListener('input', () => {
+      const query = searchInput.value.toLowerCase().trim();
+      const terms = query.split(/\s+/).filter(t => t.length > 0);
+      if (!terms.length) {
+        searchResultBox.hidden = true;
+        return;
+      }
+      const matched = searchIndex.filter(item => terms.every(t => item.text.includes(t))).slice(0, 10);
+      if (matched.length) {
+        searchResultBox.innerHTML = matched.map((r, i) => `<button type="button" data-idx="${searchIndex.indexOf(r)}"><span>${esc(r.title)}</span><small>${esc(r.pn)}</small></button>`).join('');
+      } else {
+        searchResultBox.innerHTML = '<p class="empty" style="padding:10px;margin:0">Tidak ditemukan hasil.</p>';
+      }
+      searchResultBox.hidden = false;
+    });
+
+    searchResultBox.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const target = searchIndex[+btn.dataset.idx];
+      searchResultBox.hidden = true;
+      searchInput.value = '';
+      navigateTo(target.pid, true);
+      setTimeout(() => {
+        target.el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        target.el.classList.remove('flash');
+        void target.el.offsetWidth;
+        target.el.classList.add('flash');
+      }, 50);
+    });
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.search')) searchResultBox.hidden = true;
+    });
+
+    (function initFlashcards() {
+      const categories = ['Semua', ...new Set(FLASHCARDS.map(c => c[0]))];
+      let currentCat = 'Semua';
+      let currentIdx = 0;
+      let isFlipped = false;
+      let deck = [];
+
+      const filterDeck = () => {
+        deck = FLASHCARDS.map((card, idx) => ({ idx, card })).filter(item => currentCat === 'Semua' || item.card[0] === currentCat);
+        if (currentIdx >= deck.length) currentIdx = 0;
+      };
+
+      const render = () => {
+        filterDeck();
+        $('#fcc').innerHTML = categories.map(c => `<button type="button" data-c="${c}"${c === currentCat ? ' style="background:var(--c-hafal);color:var(--on-c)"' : ''}>${c}</button>`).join('');
+        const item = deck[currentIdx];
+        if (!item) return;
+
+        $('#fcb').innerHTML = `<div class="fcbox${isFlipped ? ' back' : ''}">
+          <span class="cat">${item.card[0]} · Kartu ${currentIdx + 1} dari ${deck.length}</span>
+          <div class="t">${esc(item.card[1])}</div>
+          ${isFlipped ? `<div class="a">${esc(item.card[2])}</div>` : '<span class="cat">Klik "Lihat Jawaban"</span>'}
+        </div>`;
+
+        $('#fcn').innerHTML = `
+          <button type="button" class="btn" data-act="prev">Sebelumnya</button>
+          <button type="button" class="btn pri" data-act="flip">${isFlipped ? 'Tutup Jawaban' : 'Lihat Jawaban'}</button>
+          <button type="button" class="btn" data-act="next">Berikutnya</button>
+        `;
+      };
+
+      $('#fcc').addEventListener('click', e => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        currentCat = btn.dataset.c;
+        currentIdx = 0;
+        isFlipped = false;
+        render();
+      });
+
+      $('#fcn').addEventListener('click', e => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const action = btn.dataset.act;
+        if (action === 'flip') isFlipped = !isFlipped;
+        else if (action === 'next') { currentIdx = (currentIdx + 1) % deck.length; isFlipped = false; }
+        else if (action === 'prev') { currentIdx = (currentIdx - 1 + deck.length) % deck.length; isFlipped = false; }
+        render();
+      });
+
+      render();
+    })();
+
+    (function initQuiz() {
+      const quizContainer = $('#quiz');
+      let questions = [];
+      let currentIndex = 0;
+      let userScore = 0;
+      let isAnswered = false;
+
+      function startQuiz() {
+        questions = QUIZ_QUESTIONS;
+        currentIndex = 0;
+        userScore = 0;
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        if (currentIndex >= questions.length) {
+          quizContainer.innerHTML = `
+            <p style="font:800 2.2rem var(--f-display);margin:0">${userScore} / ${questions.length}</p>
+            <p class="desc">Kuis selesai! Skor Anda telah tercatat.</p>
+            <div class="btns" style="margin-top:14px;"><button type="button" class="btn pri" id="btn-retry">Ulangi Kuis</button></div>
+          `;
+          $('#btn-retry')?.addEventListener('click', startQuiz);
+          return;
+        }
+        const qData = questions[currentIndex];
+        isAnswered = false;
+
+        quizContainer.innerHTML = `
+          <div class="qh">
+            <span>Soal ${currentIndex + 1} dari ${questions.length}</span>
+            <span>Skor: ${userScore}</span>
+          </div>
+          <p><b>${esc(qData.q)}</b></p>
+          <div class="opts">
+            ${qData.o.map((opt, idx) => `<button type="button" class="opt" data-idx="${idx}">${esc(opt)}</button>`).join('')}
+          </div>
+          <div id="qfb" aria-live="polite"></div>
+        `;
+      }
+
+      quizContainer.addEventListener('click', e => {
+        const btn = e.target.closest('.opt');
+        if (!btn || isAnswered) return;
+        isAnswered = true;
+        const qData = questions[currentIndex];
+        const selectedIdx = +btn.dataset.idx;
+        const isCorrect = selectedIdx === qData.a;
+
+        $$('.opt', quizContainer).forEach((optBtn, idx) => {
+          optBtn.disabled = true;
+          if (idx === qData.a) optBtn.classList.add('good');
+        });
+
+        if (isCorrect) {
+          userScore++;
+        } else {
+          btn.classList.add('bad');
+        }
+
+        $('#qfb').innerHTML = `
+          <div class="fb" style="margin-top:10px;">
+            <b>${isCorrect ? 'Benar!' : 'Belum Tepat.'}</b> ${qData.exp}
+          </div>
+          <div class="btns">
+            <button type="button" class="btn pri" id="btn-next">${currentIndex + 1 >= questions.length ? 'Lihat Hasil Akhir' : 'Lanjut ke Soal Berikutnya'}</button>
+          </div>
+        `;
+
+        $('#btn-next')?.addEventListener('click', () => {
+          currentIndex++;
+          renderQuestion();
+        });
+      });
+
+      startQuiz();
+    })();
+  })();
+  </script>
+</body>
+</html>
