@@ -239,15 +239,27 @@ h1 em {
   border-block: 2px solid var(--line);
 }
 
+.bar .in {
+  padding-inline: 0;
+}
+
+/* Pindahkan padding ke dalam area scroll .tabs (Full-Bleed Edge-to-Edge) */
 .tabs {
   display: flex;
+  flex-wrap: nowrap;
   gap: 10px;
   overflow-x: auto;
+  scroll-behavior: smooth;
   padding-block: 12px;
+  padding-left: max(clamp(18px, 3vw, 48px), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(18px, 3vw, 48px), env(safe-area-inset-right, 0px));
+  scroll-padding-inline: clamp(18px, 3vw, 48px);
   scrollbar-width: none;
 }
 
-.tabs::-webkit-scrollbar { display: none; }
+.tabs::-webkit-scrollbar {
+  display: none;
+}
 
 .tab {
   flex: none;
