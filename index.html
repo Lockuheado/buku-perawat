@@ -1,70 +1,161 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="only light">
-  <meta name="supported-color-schemes" content="light">
-  <title>Buku Saku Perawat — Referensi &amp; Kalkulator Klinis</title>
-  <meta name="description" content="Kalkulator tetesan infus, dosis obat, kebutuhan oksigen, gula darah, rumus klinis, nilai normal, dan kartu hafalan untuk perawat.">
-  <meta name="theme-color" content="#EEF5F3">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Buku Saku Perawat — Referensi &amp; Kalkulator Klinis</title>
+    <meta
+      name="description"
+      content="Kalkulator tetesan infus, dosis obat, kebutuhan oksigen, gula darah, rumus klinis, nilai normal, dan kartu hafalan untuk perawat."
+    />
+    <meta name="theme-color" content="#EEF5F3" />
 
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+    <!-- PWA Manifest & Icons -->
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <link rel="apple-touch-icon" href="icon.svg" />
 
-  <!-- Stylesheet Utama -->
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    />
 
-  <div class="wmb" aria-label="Watermark -20tpm-">~Dev By AR~</div>
+    <!-- Stylesheet Utama -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="wmb" aria-label="Watermark -20tpm-">~Dev By AR~</div>
 
-  <!-- Header Section -->
-  <header class="hero">
-    <div class="in">
-      <div class="hero-row">
-        <div>
-          <p class="kicker">Referensi cepat di sisi tempat tidur</p>
-          <h1>Buku Saku <em>Perawat</em></h1>
-          <p class="sub">Tetesan infus, dosis obat, kebutuhan oksigen, gula darah, rumus klinis, nilai normal, gawat darurat, dan kartu hafalan. Semua kalkulator sudah terisi contoh, tinggal ganti angkanya.</p>
+    <!-- Header Section -->
+    <header class="hero">
+      <div class="in">
+        <div class="hero-row">
+          <div>
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-bottom: 6px;
+              "
+            >
+              <p class="kicker" style="margin: 0">
+                Referensi cepat di sisi tempat tidur
+              </p>
+              <div style="display: flex; gap: 8px; align-items: center">
+                <button
+                  type="button"
+                  id="install-btn"
+                  class="theme-toggle"
+                  hidden
+                >
+                  📲 Install App
+                </button>
+                <button
+                  type="button"
+                  id="theme-btn"
+                  class="theme-toggle"
+                  aria-label="Ganti mode malam"
+                >
+                  🌙 Jaga Malam
+                </button>
+              </div>
+            </div>
+            <h1>Buku Saku <em>Perawat</em></h1>
+            <p class="sub">
+              Tetesan infus, dosis obat, kebutuhan oksigen, gula darah, rumus
+              klinis, nilai normal, gawat darurat, dan kartu hafalan. Semua
+              kalkulator sudah terisi contoh, tinggal ganti angkanya.
+            </p>
+          </div>
+          <div class="deco" aria-hidden="true">
+            <div class="sticker">~Dev By AR~</div>
+            <div class="capsule"></div>
+          </div>
         </div>
-        <div class="deco" aria-hidden="true">
-          <div class="sticker">~Dev By AR~</div>
-          <div class="capsule"></div>
+        <div class="search">
+          <input
+            id="q"
+            type="search"
+            placeholder="Cari rumus, obat, oksigen, nilai normal… (mis. parkland, kanul, MAP, KAD)"
+            aria-label="Cari topik"
+            autocomplete="off"
+          />
+          <div id="qr" class="qr" hidden></div>
         </div>
       </div>
-      <div class="search">
-        <input id="q" type="search" placeholder="Cari rumus, obat, oksigen, nilai normal… (mis. parkland, kanul, MAP, KAD)" aria-label="Cari topik" autocomplete="off">
-        <div id="qr" class="qr" hidden></div>
+    </header>
+
+    <!-- Navigation Tab Bar -->
+    <div class="bar">
+      <div class="in">
+        <nav
+          class="tabs"
+          id="tabs"
+          role="tablist"
+          aria-label="Topik buku saku"
+        ></nav>
       </div>
     </div>
-  </header>
 
-  <!-- Navigation Tab Bar -->
-  <div class="bar">
-    <div class="in">
-      <nav class="tabs" id="tabs" role="tablist" aria-label="Topik buku saku"></nav>
-    </div>
-  </div>
+    <!-- Main Content Panels -->
+    <main class="in" id="main"></main>
 
-  <!-- Main Content Panels -->
-  <main class="in" id="main"></main>
+    <!-- Footer -->
+    <footer class="in">
+      <p>
+        Alat bantu belajar dan referensi cepat. Dosis dan tindakan selalu
+        mengikuti instruksi dokter, SPO rumah sakit, dan label obat resmi.
+        <b>Thanks To 20tpm</b>
+      </p>
+    </footer>
 
-  <!-- Footer -->
-  <footer class="in">
-    <p>Alat bantu belajar dan referensi cepat. Dosis dan tindakan selalu mengikuti instruksi dokter, SPO rumah sakit, dan label obat resmi. <b>Thanks To 20tpm</b></p>
-  </footer>
+    <!-- Modular JavaScript Engine (Urutan wajib tetap seperti ini) -->
+    <script src="JS/formulas.js"></script>
+    <script src="JS/engine.js"></script>
+    <script src="JS/p-infus-dosis.js"></script>
+    <script src="JS/p-o2-gula.js"></script>
+    <script src="JS/p-rumus-lab.js"></script>
+    <script src="JS/p-darurat-praktik.js"></script>
+    <script src="JS/p-askep.js"></script>
+    <script src="JS/p-neonatus.js"></script>
+    <script src="JS/app.js"></script>
 
-  <!-- Modular JavaScript Engine (Urutan wajib tetap seperti ini) -->
-  <script src="JS/formulas.js"></script>
-  <script src="JS/engine.js"></script>
-  <script src="JS/p-infus-dosis.js"></script>
-  <script src="JS/p-o2-gula.js"></script>
-  <script src="JS/p-rumus-lab.js"></script>
-  <script src="JS/p-darurat-praktik.js"></script>
-  <script src="JS/app.js"></script>
+    <!-- PWA Service Worker & Install Prompt -->
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker
+            .register("./sw.js")
+            .catch((err) => console.warn("SW gagal:", err));
+        });
+      }
 
-</body>
+      let deferredPrompt;
+      const installBtn = document.getElementById("install-btn");
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn) installBtn.hidden = false;
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener("click", async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === "accepted") installBtn.hidden = true;
+          deferredPrompt = null;
+        });
+      }
+    </script>
+  </body>
 </html>

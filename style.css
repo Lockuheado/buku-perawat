@@ -1,8 +1,8 @@
 /* ==========================================================================
-   1. VARIABLES & PURE LIGHT MEDICAL THEME (STICKER-BOOK STYLE)
+   1. VARIABLES & MEDICAL THEME (STICKER-BOOK STYLE)
    ========================================================================== */
 :root {
-  color-scheme: only light;
+  color-scheme: light dark;
   --bg: #EEF5F3;
   --surface: #FFFFFF;
   --ink: #0D2B2E;
@@ -14,12 +14,14 @@
   --c-mulai: #5EEAD4;
   --c-infus: #7DE0D1;
   --c-dosis: #BBA9FF;
-  --c-oksigen: #A9E37E; /* Hijau Oksigen Medis */
+  --c-oksigen: #A9E37E;
   --c-gula: #FFA98F;
+  --c-neonatus: #66D9E8;
   --c-rumus: #FFD84D;
   --c-lab: #99E2B4;
   --c-darurat: #FF8484;
   --c-praktik: #80BBFF;
+  --c-askep: #FFC078;
   --c-hafal: #FF9FD2;
   --on-c: #0D2B2E;
 
@@ -34,6 +36,29 @@
 
   /* Bayangan Neo-Brutalis */
   --sh: 4px 4px 0 var(--line);
+}
+
+/* PALET KHUSUS DARK MODE (JAGA MALAM) */
+[data-theme="dark"] {
+  --bg: #0E1618;
+  --surface: #172428;
+  --ink: #EAF3F2;
+  --muted: #8AA4A8;
+  --line: #3E5B61;
+  --soft: #203338;
+  --sh: 4px 4px 0 #000000;
+  --on-c: #0E1618;
+}
+
+[data-theme="dark"] .r.big {
+  background: #000000;
+  border: 2px solid var(--line);
+}
+
+[data-theme="dark"] input, 
+[data-theme="dark"] select {
+  color: var(--ink);
+  background: #1B2B2F;
 }
 
 /* ==========================================================================
@@ -115,6 +140,26 @@ img { max-width: 100%; }
   text-transform: uppercase;
   color: var(--muted);
   margin-bottom: 6px;
+}
+
+.theme-toggle {
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font: 700 0.85rem var(--f-body);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 2px 2px 0 var(--line);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.theme-toggle:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
 }
 
 h1 {
@@ -243,7 +288,6 @@ h1 em {
   padding-inline: 0;
 }
 
-/* Pindahkan padding ke dalam area scroll .tabs (Full-Bleed Edge-to-Edge) */
 .tabs {
   display: flex;
   flex-wrap: nowrap;
@@ -433,7 +477,7 @@ main { padding-block: 28px 36px; }
   letter-spacing: 0.08em;
   text-transform: uppercase;
   background: var(--ink);
-  color: #FFFFFF;
+  color: var(--surface);
   border-radius: 6px;
   padding: 2px 7px;
   margin-right: 8px;
@@ -475,7 +519,7 @@ tbody tr:nth-child(even) { background: color-mix(in srgb, var(--soft) 45%, trans
 }
 
 /* ==========================================================================
-   6. CALCULATORS & TILES
+   6. CALCULATORS, TILES & COPY BUTTON
    ========================================================================== */
 .calc { background: color-mix(in srgb, var(--c) 16%, var(--surface)); }
 
@@ -509,13 +553,14 @@ tbody tr:nth-child(even) { background: color-mix(in srgb, var(--soft) 45%, trans
 .chips button {
   border: 2px solid var(--line);
   background: var(--surface);
+  color: var(--ink);
   border-radius: 999px;
   padding: 4px 12px;
   font-size: 0.8rem;
   font-weight: 700;
   transition: background 0.15s;
 }
-.chips button:hover { background: var(--c); }
+.chips button:hover { background: var(--c); color: var(--on-c); }
 
 .res { display: grid; gap: 8px; margin-top: 8px; }
 .r {
@@ -535,6 +580,33 @@ tbody tr:nth-child(even) { background: color-mix(in srgb, var(--soft) 45%, trans
 .rmsg { font-size: 0.86rem; color: var(--muted); margin: 6px 2px 0; }
 .rmsg.bad { color: var(--warn); font-weight: 700; }
 .empty { color: var(--muted); font-size: 0.92rem; margin: 8px 0; }
+
+/* Tombol Salin Hasil */
+.btn-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+  font: 700 0.82rem var(--f-body);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.btn-copy:hover {
+  background: var(--soft);
+  border-style: solid;
+}
+.btn-copy.copied {
+  background: var(--c-oksigen);
+  color: var(--on-c);
+  border-style: solid;
+}
 
 .tiles {
   display: grid;
@@ -569,6 +641,7 @@ tbody tr:nth-child(even) { background: color-mix(in srgb, var(--soft) 45%, trans
   display: inline-block;
   margin-top: 10px;
   background: var(--surface);
+  color: var(--ink);
   border: 2px solid var(--line);
   border-radius: 999px;
   padding: 2px 10px;
@@ -607,6 +680,7 @@ tbody tr:nth-child(even) { background: color-mix(in srgb, var(--soft) 45%, trans
 .btn {
   border: 2px solid var(--line);
   background: var(--surface);
+  color: var(--ink);
   border-radius: 12px;
   padding: 10px 16px;
   font-weight: 700;
@@ -632,6 +706,7 @@ tbody tr:nth-child(even) { background: color-mix(in srgb, var(--soft) 45%, trans
   text-align: left;
   border: 2px solid var(--line);
   background: var(--surface);
+  color: var(--ink);
   border-radius: 12px;
   padding: 12px 16px;
   font-weight: 600;
@@ -673,6 +748,103 @@ footer a { color: var(--ink); text-decoration: underline; }
   .capsule { display: none; }
 }
 @media print {
-  .bar, .search, .wmb, .btns, .chips, .hero-row .deco { display: none !important; }
+  .bar, .search, .wmb, .btns, .chips, .hero-row .deco, .theme-toggle, .btn-copy { display: none !important; }
   .card { box-shadow: none; border: 1px solid #000; page-break-inside: avoid; }
+}
+/* Dropdown lebar penuh khusus Kalkulator Risiko Jatuh */
+#calc-mfs .fields,
+#calc-humpty .fields {
+  grid-template-columns: 1fr;
+}
+
+/* Tampilan 1 Kolom & Pratinjau Rapi untuk SBAR & SOAP */
+#calc-sbar .fields,
+#calc-soap .fields {
+  grid-template-columns: 1fr;
+}
+#calc-sbar .fld input,
+#calc-soap .fld input {
+  font: 500 0.92rem var(--f-body);
+}
+#calc-sbar .r,
+#calc-soap .r {
+  flex-direction: column;
+  gap: 3px;
+}
+#calc-sbar .r b,
+#calc-soap .r b {
+  text-align: left;
+  font: 600 0.92rem/1.5 var(--f-body);
+}
+
+/* Grafik Real-Time Bilirubin Neonatus */
+/* ==========================================================================
+   GRAFIK REAL-TIME & TATA LETAK NEONATUS (DESKTOP & MOBILE)
+   ========================================================================== */
+.chart-wrap {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 10px 6px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  max-width: 760px;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.chart-wrap svg {
+  width: 100%;
+  height: auto;
+  max-height: 430px;
+}
+
+/* Proporsi Teks Status & Rekomendasi Bilirubin */
+#calc-bili2022 .r.big {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 12px 16px;
+}
+
+#calc-bili2022 .r.big b {
+  font-size: clamp(1rem, 2vw, 1.22rem);
+  line-height: 1.3;
+  text-align: left;
+}
+
+#calc-bili2022 .r {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+#calc-bili2022 .r b {
+  font-size: 0.92rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+/* Layar Desktop: Grafik di Kiri, Hasil Hitung di Kanan (Muat 1 Layar) */
+@media (min-width: 960px) {
+  #res-bili2022 {
+    grid-template-columns: 1.25fr 1fr;
+    gap: 8px 20px;
+    align-items: start;
+  }
+  #res-bili2022 > .chart-wrap {
+    grid-column: 1;
+    grid-row: 1 / span 12;
+    margin-bottom: 0;
+    max-width: 100%;
+  }
+  #res-bili2022 > :not(.chart-wrap) {
+    grid-column: 2;
+  }
+}
+
+#calc-apgar .fields {
+  grid-template-columns: 1fr;
+}
+#calc-apgar .fields {
+  grid-template-columns: 1fr;
 }

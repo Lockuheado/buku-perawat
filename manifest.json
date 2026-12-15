@@ -1,0 +1,18 @@
+{
+  "name": "Buku Saku Perawat RSAQ",
+  "short_name": "Buku Perawat RSAQ",
+  "description": "Referensi cepat, kalkulator klinis, kartu hafalan, dan kuis untuk perawat.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#EEF5F3",
+  "theme_color": "#5EEAD4",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
