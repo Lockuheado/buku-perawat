@@ -2,7 +2,7 @@
    1. VARIABLES & PURE LIGHT MEDICAL THEME (STICKER-BOOK STYLE)
    ========================================================================== */
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   --bg: #EEF5F3;
   --surface: #FFFFFF;
   --ink: #0D2B2E;
