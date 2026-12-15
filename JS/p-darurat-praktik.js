@@ -1,6 +1,6 @@
 /**
  * PANEL GAWAT DARURAT (8 Kartu Panduan Lengkap)
- * & PANEL PRAKTIK KEPERAWATAN (9 Kartu Prosedur Lengkap)
+ * & PANEL PRAKTIK KEPERAWATAN (9 Kartu Prosedur + 2 Kalkulator Risiko Jatuh)
  */
 
 function pDarurat() {
@@ -123,6 +123,89 @@ function pDarurat() {
 }
 
 function pPraktik() {
+  /* ---------- KALKULATOR RISIKO JATUH DEWASA (MORSE FALL SCALE) ---------- */
+  const mfs = K({
+    id: 'mfs',
+    title: 'Risiko Jatuh Dewasa (Morse Fall Scale)',
+    desc: 'Skrining cepat risiko jatuh pasien dewasa rawat inap.',
+    presets: [
+      { l: 'Risiko Rendah (0)', s: { riwayat: 0, sekunder: 0, alat: 0, iv: 0, gaya: 0, mental: 0 } },
+      { l: 'Risiko Sedang (35)', s: { riwayat: 0, sekunder: 15, alat: 0, iv: 20, gaya: 0, mental: 0 } },
+      { l: 'Risiko Tinggi (75)', s: { riwayat: 25, sekunder: 15, alat: 0, iv: 20, gaya: 0, mental: 15 } }
+    ],
+    fields: [
+      { k: 'riwayat', l: '1. Riwayat jatuh (dalam 3 bulan terakhir)', v: 0, o: [[0, 'Tidak (0)'], [25, 'Ya (+25)']] },
+      { k: 'sekunder', l: '2. Diagnosis sekunder (≥ 2 diagnosis medis)', v: 15, o: [[0, 'Tidak (0)'], [15, 'Ya (+15)']] },
+      { k: 'alat', l: '3. Alat bantu berjalan', v: 0, o: [[0, 'Tidak ada / Bedrest / Dibantu perawat (0)'], [15, 'Kruk / Tongkat / Walker (+15)'], [30, 'Berpegangan pada perabot / dinding (+30)']] },
+      { k: 'iv', l: '4. Terapi IV / Heparin lock / Infus terpasang', v: 20, o: [[0, 'Tidak (0)'], [20, 'Ya (+20)']] },
+      { k: 'gaya', l: '5. Gaya berjalan (Gait)', v: 0, o: [[0, 'Normal / Bedrest / Imobilisasi (0)'], [10, 'Lemah (+10)'], [20, 'Terganggu / Sempoyongan (+20)']] },
+      { k: 'mental', l: '6. Status mental', v: 0, o: [[0, 'Sadar kemampuan diri / Orientasi baik (0)'], [15, 'Lupa keterbatasan diri / Disorientasi (+15)']] }
+    ],
+    formula: '0–24: Rendah · 25–44: Sedang · ≥ 45: Tinggi (sesuaikan cut-off SPO RS)',
+    run(v) {
+      const skor = (+v.riwayat) + (+v.sekunder) + (+v.alat) + (+v.iv) + (+v.gaya) + (+v.mental);
+      let kat = 'Risiko Rendah (0–24)';
+      let aksi = 'Perawatan dasar, orientasi ruang, pastikan bel mudah dijangkau.';
+      let kind = '';
+
+      if (skor >= 45) {
+        kat = 'Risiko Tinggi (≥ 45)';
+        aksi = 'Pasang gelang & segitiga kuning, pagar tempat tidur terkunci, edukasi keluarga, observasi ketat tiap shift.';
+        kind = 'bad';
+      } else if (skor >= 25) {
+        kat = 'Risiko Sedang (25–44)';
+        aksi = 'Terapkan protokol pencegahan jatuh standar RS, cek alas kaki & pencahayaan.';
+      }
+
+      return {
+        rows: [
+          rw('Total Skor MFS', `${skor} poin`, 1),
+          rw('Kategori Risiko', kat),
+          rw('Intervensi', aksi)
+        ],
+        msg: skor >= 45 ? 'Perhatian: Lakukan asesmen ulang berkala sesuai SPO Keselamatan Pasien (IPSG 6).' : '',
+        kind
+      };
+    }
+  });
+
+  /* ---------- KALKULATOR RISIKO JATUH ANAK (HUMPTY DUMPTY) ---------- */
+  const humpty = K({
+    id: 'humpty',
+    title: 'Risiko Jatuh Anak (Humpty Dumpty)',
+    desc: 'Penilaian risiko jatuh khusus pasien pediatri / anak.',
+    presets: [
+      { l: 'Risiko Rendah (7)', s: { usia: 1, jk: 1, diag: 1, kog: 1, ling: 1, op: 1, obat: 1 } },
+      { l: 'Risiko Tinggi (16)', s: { usia: 4, jk: 2, diag: 3, kog: 3, ling: 2, op: 1, obat: 1 } }
+    ],
+    fields: [
+      { k: 'usia', l: '1. Usia anak', v: 3, o: [[4, '< 3 tahun (+4)'], [3, '3 sampai 7 tahun (+3)'], [2, '7 sampai 13 tahun (+2)'], [1, '≥ 13 tahun (+1)']] },
+      { k: 'jk', l: '2. Jenis kelamin', v: 2, o: [[2, 'Laki-laki (+2)'], [1, 'Perempuan (+1)']] },
+      { k: 'diag', l: '3. Diagnosis', v: 3, o: [[4, 'Diagnosis neurologi (+4)'], [3, 'Perubahan oksigenasi: sesak, dehidrasi, anemia, pusing (+3)'], [2, 'Gangguan perilaku / psikiatri (+2)'], [1, 'Diagnosis lainnya (+1)']] },
+      { k: 'kog', l: '4. Gangguan kognitif', v: 2, o: [[3, 'Tidak menyadari keterbatasan diri (+3)'], [2, 'Lupa akan adanya keterbatasan (+2)'], [1, 'Orientasi baik terhadap diri sendiri (+1)']] },
+      { k: 'ling', l: '5. Faktor lingkungan', v: 2, o: [[4, 'Riwayat jatuh / Bayi-balita di tempat tidur dewasa (+4)'], [3, 'Pakai alat bantu / Bayi di boks / Pencahayaan kurang (+3)'], [2, 'Pasien berada di tempat tidur (+2)'], [1, 'Area rawat jalan (+1)']] },
+      { k: 'op', l: '6. Respons pembedahan / sedasi / anestesi', v: 1, o: [[3, 'Dalam 24 jam (+3)'], [2, 'Dalam 48 jam (+2)'], [1, '> 48 jam atau tidak menjalani tindakan (+1)']] },
+      { k: 'obat', l: '7. Penggunaan medikamentosa', v: 1, o: [[3, 'Multipel: sedatif, hipnotik, barbiturat, antidepresan, diuretik, narkotik (+3)'], [2, 'Salah satu dari obat di atas (+2)'], [1, 'Medikasi lainnya / Tidak ada (+1)']] }
+    ],
+    formula: 'Skor 7–11: Risiko Rendah · Skor ≥ 12: Risiko Tinggi',
+    run(v) {
+      const skor = (+v.usia) + (+v.jk) + (+v.diag) + (+v.kog) + (+v.ling) + (+v.op) + (+v.obat);
+      const tinggi = skor >= 12;
+
+      return {
+        rows: [
+          rw('Total Skor Humpty Dumpty', `${skor} poin`, 1),
+          rw('Kategori Risiko', tinggi ? 'Risiko Tinggi (≥ 12)' : 'Risiko Rendah (7–11)'),
+          rw('Intervensi', tinggi
+            ? 'Pasang gelang & penanda kuning, pagar tempat tidur/boks selalu naik, edukasi orang tua, jangan tinggalkan anak tanpa pengawasan.'
+            : 'Protokol pencegahan jatuh standar anak, pastikan pagar bed terpasang saat anak tidur.')
+        ],
+        msg: tinggi ? 'Pasien risiko jatuh tinggi! Libatkan orang tua/penjaga dalam pengawasan.' : '',
+        kind: tinggi ? 'bad' : ''
+      };
+    }
+  });
+
   const benar = C('Prinsip pemberian obat', `
     ${OL([
       'Benar pasien',
@@ -232,7 +315,8 @@ function pPraktik() {
     ])
   );
 
-  return PH('Praktik keperawatan', 'Prinsip pemberian obat, injeksi, kateter IV, transfusi, posisi, dan keselamatan pasien.') +
+  return PH('Praktik keperawatan', 'Prinsip pemberian obat, injeksi, kateter IV, transfusi, pencegahan risiko jatuh, dan keselamatan pasien.') +
+    GR([mfs, humpty]) +
     GR([benar, inj, iv, tfx]) +
     GR([posisi, ukur, infeksi, fleb]) +
     ST([kom]);

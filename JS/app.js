@@ -1,5 +1,5 @@
 /**
- * APP CONTROLLER: FLASHCARDS, QUIZ, SEARCH & TAB ROUTING
+ * APP CONTROLLER: FLASHCARDS, QUIZ, SEARCH, TAB ROUTING & THEME
  */
 
 /* ---------- DATA KARTU HAFALAN (63 Kartu) ---------- */
@@ -105,16 +105,42 @@ const QZ = [
 
 /* ---------- KONFIGURASI PANEL & RENDERING ---------- */
 (function () {
+  /* ---------- LOGIKA MODE JAGA MALAM (DARK MODE) ---------- */
+  const themeBtn = $('#theme-btn');
+  const savedTheme = localStorage.getItem('bsp-theme') || 'light';
+
+  if (savedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    if (themeBtn) themeBtn.textContent = '☀️ Siang';
+  }
+
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('bsp-theme', 'light');
+        themeBtn.textContent = '🌙 Jaga Malam';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('bsp-theme', 'dark');
+        themeBtn.textContent = '☀️ Siang';
+      }
+    });
+  }
+
   const P = [
     { id: 'mulai', n: 'Mulai', c: '--c-mulai' },
     { id: 'infus', n: 'Infus', c: '--c-infus', b: pInfus },
     { id: 'dosis', n: 'Dosis Obat', c: '--c-dosis', b: pDosis },
     { id: 'oksigen', n: 'Oksigen', c: '--c-oksigen', b: pOksigen },
     { id: 'gula-darah', n: 'Gula Darah', c: '--c-gula', b: pGula },
+    { id: 'neonatus', n: 'Neonatus', c: '--c-neonatus', b: pNeonatus },
     { id: 'rumus', n: 'Rumus Klinis', c: '--c-rumus', b: pRumus },
     { id: 'lab-vital', n: 'Lab dan Vital', c: '--c-lab', b: pLab },
     { id: 'darurat', n: 'Gawat Darurat', c: '--c-darurat', b: pDarurat },
     { id: 'praktik', n: 'Praktik', c: '--c-praktik', b: pPraktik },
+    { id: 'askep', n: 'Askep & SBAR', c: '--c-askep', b: pAskep },
     { id: 'hafalan', n: 'Hafalan', c: '--c-hafal' }
   ];
 
@@ -167,10 +193,12 @@ const QZ = [
     dosis: 'Dosis, pengenceran, obat drip, konversi satuan.',
     oksigen: 'Estimasi FiO₂, durasi sisa tabung O₂, dan titrasi saturasi.',
     'gula-darah': 'Hipoglikemia, KAD, HHS, insulin, obat diabetes.',
+    neonatus: 'Grafik & kalkulator bilirubin AAP 2022, rate of rise, APGAR.',
     rumus: 'MAP, IMT, CrCl, balans cairan, HPL, transfusi.',
     'lab-vital': 'Nilai normal, AGD, vital, GCS, NEWS2, skor.',
     darurat: 'RJP, ACLS, obat emergensi, syok, oksigen.',
     praktik: 'Injeksi, kateter IV, transfusi, keselamatan.',
+    askep: 'Generator SBAR & SOAP siap salin, plus panduan SDKI-SLKI-SIKI.',
     hafalan: 'Kartu balik dan kuis untuk menghafal.'
   };
 

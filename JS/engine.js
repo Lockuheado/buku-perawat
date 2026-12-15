@@ -71,7 +71,9 @@ function K(c) {
       return `<label class="fld" for="${id}"><span>${fd.l}</span><select id="${id}" data-k="${fd.k}">${opts}</select></label>`;
     }
     const isDate = fd.t === 'date';
-    return `<label class="fld" for="${id}"><span>${fd.l}${fd.u ? ` <i>${fd.u}</i>` : ''}</span><input id="${id}" data-k="${fd.k}" type="${isDate ? 'date' : 'text'}"${isDate ? '' : ' inputmode="decimal" autocomplete="off"'} value="${fd.v == null ? '' : fd.v}"></label>`;
+    const isText = fd.t === 'text';
+    const attrs = (isDate || isText) ? '' : ' inputmode="decimal" autocomplete="off"';
+    return `<label class="fld" for="${id}"><span>${fd.l}${fd.u ? ` <i>${fd.u}</i>` : ''}</span><input id="${id}" data-k="${fd.k}" type="${isDate ? 'date' : 'text'}"${attrs} value="${fd.v == null ? '' : esc(fd.v)}"></label>`;
   }).join('');
 
   const presetsHtml = c.presets
@@ -108,6 +110,11 @@ function runCalc(c) {
       if (!el.value) bad = true;
       return;
     }
+    if (fd.t === 'text') {
+      v[fd.k] = String(el.value).trim();
+      if (!v[fd.k] && !fd.opt) bad = true;
+      return;
+    }
     const raw = String(el.value).trim().replace(',', '.');
     const n = raw === '' && fd.opt ? 0 : parseFloat(raw);
     v[fd.k] = n;
@@ -118,7 +125,7 @@ function runCalc(c) {
   if (!out) return;
 
   if (bad) {
-    out.innerHTML = '<p class="empty">Isi semua kolom dengan angka untuk melihat hasil.</p>';
+    out.innerHTML = '<p class="empty">Isi semua kolom untuk melihat hasil.</p>';
     return;
   }
 
@@ -141,9 +148,19 @@ function runCalc(c) {
     return;
   }
 
-  out.innerHTML = r.rows
-    .map(x => `<div class="r${x[2] ? ' big' : ''}"><span>${x[0]}</span><b>${x[1]}</b></div>`)
-    .join('') + (r.msg ? `<p class="rmsg ${r.kind || ''}">${r.msg}</p>` : '');
+  // Siapkan teks untuk disalin (mendukung format khusus r.copy untuk SBAR/SOAP)
+  const textToCopy = r.copy || (
+    `[${c.title}]\n` +
+    r.rows.map(x => `• ${x[0]}: ${x[1]}`).join('\n') +
+    (r.msg ? `\nCatatan: ${r.msg}` : '')
+  );
+
+  out.innerHTML = (r.chart ? `<div class="chart-wrap">${r.chart}</div>` : '') +
+    r.rows
+      .map(x => `<div class="r${x[2] ? ' big' : ''}"><span>${x[0]}</span><b>${x[1]}</b></div>`)
+      .join('') +
+    (r.msg ? `<p class="rmsg ${r.kind || ''}">${r.msg}</p>` : '') +
+    `<button type="button" class="btn-copy" data-copy="${esc(textToCopy)}">📋 Salin Hasil</button>`;
 }
 
 // Event delegation untuk input teks, select dropdown, dan tombol preset
@@ -170,4 +187,24 @@ document.addEventListener('click', e => {
     if (el) el.value = preset.s[k];
   });
   runCalc(c);
+});
+
+// Handler tombol Salin Hasil
+document.addEventListener('click', e => {
+  const btn = e.target.closest?.('.btn-copy');
+  if (!btn) return;
+  const text = btn.dataset.copy;
+  if (!text) return;
+
+  navigator.clipboard.writeText(text).then(() => {
+    const oldText = btn.textContent;
+    btn.textContent = '✅ Hasil Tersalin!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = oldText;
+      btn.classList.remove('copied');
+    }, 1800);
+  }).catch(err => {
+    console.error('Gagal menyalin:', err);
+  });
 });
